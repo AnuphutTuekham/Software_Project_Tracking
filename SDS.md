@@ -29,14 +29,7 @@
 ## 2. คำอธิบายโดยรวม (Overall Description)
 
 ### มุมมองผลิตภัณฑ์ (Product Perspective)
-GitScrum ทำหน้าที่เป็นระบบแอปพลิเคชันอิสระ (Standalone Web Application) ที่ทำงานร่วมกับระบบนิเวศภายนอกผ่าน API โดยตัวระบบจะติดตั้งอยู่บนโครงสร้าง Serverless (Cloudflare Workers) เพื่อรองรับแรงกระแทกจากท่อส่งข้อมูล (Data Ingestion Pipeline) และเชื่อมโยงฐานข้อมูล Cloudflare D1 ไปยังส่วนแสดงผล Next.js หน้าบ้าน
-
-[ GitHub / GitLab ] ────(Webhooks Payload)────► [  GitScrum Backend  ] ◄───► [ LLM API ]
-│
-(Data Storage)
-▼
-[ Student Dashboard ] ◄──────── [  Cloudflare D1   ] ────────► [ Advisor Dashboard ]
-
+GitScrum ทำหน้าที่เป็นระบบแอปพลิเคชันอิสระ (Standalone Web Application) ที่ทำงานร่วมกับระบบนิเวศภายนอกผ่าน API โดยใช้ Bun Run-time + ElysiaJS สำหรับ Backend, TanStack Start & Router สำหรับ Frontend, PostgreSQL + Drizzle ORM สำหรับชั้นข้อมูล และ Redis + BullMQ สำหรับระบบคิวงาน เพื่อรองรับแรงกระแทกจากท่อส่งข้อมูล (Data Ingestion Pipeline)
 
 ### ฟังก์ชันการทำงาน (Product Functions)
 * **ระบบนำเข้าและคัดกรองข้อมูลดิบ (Data Parsing):** แกะข้อมูล Commit Messages และสถานะบอร์ดงานที่ได้จาก Webhook ลงฐานข้อมูล
@@ -64,9 +57,9 @@ GitScrum ทำหน้าที่เป็นระบบแอปพลิ�
 * **FR-5: ระบบวิเคราะความสำเร็จของโครงงาน:** ระบบต้องวิเคราะห์ Software Document Specification (SDS), Git Repository,Github project board เพื่อนำไปประมวลเป็นเปอร์เซ็นความสำเร็จของงาน
 
 ### ข้อกำหนดด้านอินเทอร์เฟซ (External Interface Requirements)
-* **User Interfaces (UI):** หน้าจอแดชบอร์ดต้องรองรับการแสดงผลแบบ Responsive Design ทั้งบนเดสก์ท็อปและสมาร์ทโฟน โดยหน้าจอฝั่งอาจารย์จะต้องใช้ Chart Component ในการพล็อตสถิติกราฟ
-* **Software Interfaces:** ระบบต้องเชื่อมต่อเข้ากับ GitHub Webhooks API, GitLab Webhooks API, และ LLM API ผ่าน HTTPS Protocol
-* **Database Interfaces:** ส่วนของ Backend Server (Hono) ต้องสื่อสารและทำธุรกรรมข้อมูล (Query) ร่วมกับ Cloudflare D1 ฐานข้อมูลผ่านระบบที่ถูกออกแบบคิวไว้
+* **User Interfaces (UI):** หน้าจอแดชบอร์ดต้องรองรับการแสดงผลแบบ Responsive Design ทั้งบนเดสก์ท็อปและสมาร์ทโฟน 
+* **Software Interfaces:** ระบบต้องเชื่อมต่อเข้ากับ GitHub Webhooks API และ LLM API ผ่าน HTTPS Protocol
+* **Database Interfaces:** ส่วนของ Backend Server (ElysiaJS บน Bun) ต้องสื่อสารและทำธุรกรรมข้อมูล (Query) กับ PostgreSQL ผ่าน Drizzle ORM และใช้ Redis + BullMQ ในการจัดคิวงานประมวลผลแบบ Asynchronous
 
 ### ข้อกำหนดที่ไม่ใช่ฟังก์ชัน (Non-functional Requirements)
 * **ความปลอดภัย (Security):** ข้อมูลรหัสผ่านของผู้ใช้และ API Tokens ทั้งหมดต้องผ่านกระบวนการเข้ารหัส (Encryption at rest) และการส่งผ่านข้อมูลต้องทำผ่านโปรโตคอล HTTPS [1]
